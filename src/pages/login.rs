@@ -1,4 +1,4 @@
-use leptos::{logging::log, prelude::*};
+use leptos::prelude::*;
 use singlestage::*;
 // use web_sys::SubmitEvent;
 
@@ -58,7 +58,7 @@ pub fn Login() -> impl IntoView {
                     error_msg.set("Too many login attempts.".to_string());
                 }
                 Err(err) => {
-                    log!("err-->: {:#?}", err);
+                    tracing::error!("err-->: {:#?}", err);
                     error_msg.set(err.to_string());
                 }
                 Ok(_) => {

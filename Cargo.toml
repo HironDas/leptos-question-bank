@@ -37,7 +37,7 @@ axum        = { version = "0.8.0", features = ["macros"] }
 axum-server = { version = "0.7.2" }
 axum-extra  = { version = "0.12.2", features = ["cookie"] }
 tokio       = { version = "1", features = ["macros","rt-multi-thread"] }
-tower-http  = { version = "0.7.0", features = ["fs", "compression-br", "compression-gzip"] }
+tower-http  = { version = "0.7.0", features = ["fs", "compression-br", "compression-gzip","trace"] }
 config      = { version = "0.15.18" }
 sqlx = { version = "0.8.6", default-features = false, features = [
     "runtime-tokio-rustls", "postgres", "macros", "uuid", "chrono", "migrate",
@@ -57,6 +57,11 @@ serde       = { version = "1.0.228", features = ["derive"] }
 secrecy     = { version = "0.10.3", features = ["serde"] }
 serde-aux   = "4.7.0"
 tracing     = { version = "0.1.41", features = ["log"] }
+tracing-subscriber = { version = "0.3.23",features = [
+    "env-filter",
+    "json",
+]}
+tracing-wasm = { version = "0.2.1" }
 pwhash      = "1.0.0"
 getrandom   = { version = "0.2.16", features = ["js"] }
 thiserror   = "2.0.17"
@@ -139,6 +144,8 @@ ratex-parser.workspace = true
 ratex-layout.workspace = true
 regex.workspace = true
 rust-embed.workspace = true
+tracing-subscriber = {workspace = true, optional = true}
+tracing-wasm = { workspace = true, optional = true }
 
 [dev-dependencies]
 fake.workspace = true
@@ -155,6 +162,7 @@ hydrate = [
     "dep:console_error_panic_hook",
     "dep:wasm-bindgen",
     "dep:leptos_drag_reorder",
+    "dep:tracing-wasm"
 ]
 ssr = [
     "dep:infra",
@@ -169,9 +177,12 @@ ssr = [
     "dep:axum-server",
     "dep:config",
     "dep:tower-http",
-    "dep:hex"
+    "dep:hex",
+    "dep:tracing-subscriber"
 ]
 test-fullstack = ["ssr"]
+# tracing-subscriber = ["dep:tracing-subscriber"]
+# tracing-wasm = ["dep:tracing-wasm"]
 
 ############################################################
 # PROFILES (must stay in the workspace root)

@@ -1,8 +1,6 @@
 #[cfg(feature = "ssr")]
 use infra::common::ServiceError;
 
-#[cfg(feature = "ssr")]
-use leptos::logging::log;
 use leptos::prelude::*;
 #[cfg(feature = "ssr")]
 use leptos_axum::ResponseOptions;
@@ -13,6 +11,7 @@ use crate::server_function::login::dto::LoginCredential;
 pub mod dto;
 
 #[server]
+#[tracing::instrument(name = "auth.login", skip_all, err)]
 pub async fn login(login: LoginCredential) -> Result<(), AppError> {
     let response = expect_context::<ResponseOptions>();
     if login.id == "" {
@@ -25,7 +24,7 @@ pub async fn login(login: LoginCredential) -> Result<(), AppError> {
         ));
     }
     let login = login.try_into().map_err(|err: ServiceError| {
-        log!("validataion Error: {:?}", err);
+        tracing::info!("validataion Error: {:?}", err);
         AppError::Validation("Invalid username or password! please try again.".into())
     })?;
     // .context("Invalid username or password, please try again")?;
@@ -45,7 +44,7 @@ pub async fn login(login: LoginCredential) -> Result<(), AppError> {
         let ConnectInfo(address) = leptos_axum::extract::<ConnectInfo<SocketAddr>>()
             .await
             .map_err(|e| {
-                log!("The ERROR: {}", e);
+                tracing::error!(name:"Invalid Input","The ERROR: {}", e);
                 AppError::Validation("Unable to identify client".into())
             })?;
 
@@ -56,7 +55,7 @@ pub async fn login(login: LoginCredential) -> Result<(), AppError> {
             .login(login, address.ip())
             .await
             .map_err(|err| {
-                log!("Login service failed: {}", err);
+                tracing::error!("Login service failed: {}", err);
                 AppError::from(err)
             })?;
 
@@ -66,7 +65,7 @@ pub async fn login(login: LoginCredential) -> Result<(), AppError> {
             session, max_age_seconds
         ))
         .map_err(|error| {
-            log!("Invalid Header: {}", error.to_string());
+            tracing::error!("Invalid Header: {}", error.to_string());
             AppError::Internal
         })?;
 

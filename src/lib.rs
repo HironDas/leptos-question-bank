@@ -16,6 +16,8 @@ use std::net::SocketAddr;
 use axum::extract::connect_info::IntoMakeServiceWithConnectInfo;
 #[cfg(feature = "ssr")]
 use infra::common::ServiceContext;
+#[cfg(feature = "ssr")]
+use tower_http::trace::TraceLayer;
 pub use util::error;
 
 #[cfg(feature = "hydrate")]
@@ -23,6 +25,9 @@ pub use util::error;
 pub fn hydrate() {
     use crate::app::*;
     console_error_panic_hook::set_once();
+    tracing_wasm::set_as_global_default();
+
+    tracing::info!("Hydrating Leptos application");
     leptos::mount::hydrate_lazy(App);
 }
 
@@ -123,21 +128,46 @@ pub async fn run(
     // use crate::util::auth_middleware::auth_middleware;
     use axum::routing::get;
     use axum::Router;
-    use leptos::logging::log;
+    // use leptos::logging::log;
     use leptos::prelude::*;
     use leptos_axum::{generate_route_list, LeptosRoutes};
     use tower_http::compression::CompressionLayer;
 
+    use std::time::Duration;
+    use tower_http::trace::{
+        DefaultMakeSpan, DefaultOnFailure, DefaultOnRequest, DefaultOnResponse, TraceLayer,
+    };
+    use tower_http::LatencyUnit;
+    use tracing::Level;
+
+    let trace_layer = TraceLayer::new_for_http()
+        .make_span_with(
+            DefaultMakeSpan::new()
+                .level(Level::INFO)
+                .include_headers(false),
+        )
+        .on_request(DefaultOnRequest::new().level(Level::DEBUG))
+        .on_response(
+            DefaultOnResponse::new()
+                .level(Level::INFO)
+                .latency_unit(LatencyUnit::Millis),
+        )
+        .on_failure(
+            DefaultOnFailure::new()
+                .level(Level::ERROR)
+                .latency_unit(LatencyUnit::Millis),
+        );
+
     let mut conf = get_configuration(Some("Cargo.toml")).unwrap();
     let site_addr = listener.local_addr().expect("Failed to get local address");
     conf.leptos_options.site_addr = site_addr;
-    log!("Configuration: {:?}", conf);
+    // log!("Configuration: {:?}", conf);
     let leptos_options = conf.leptos_options;
     //let req = leptos_options
     let addr = leptos_options.site_addr;
     // Generate the list of routes in your Leptos App
     let routes = generate_route_list(App);
-    log!("Registered {} SSR routes: {:#?}", routes.len(), routes);
+    // log!("Registered {} SSR routes: {:#?}", routes.len(), routes);
     let ctx = ServiceContext::new(db_pool, rate_limit_secret).unwrap();
 
     let app_state = AppState {
@@ -172,33 +202,14 @@ pub async fn run(
                 )
                 .layer(CompressionLayer::new().gzip(true).br(true)),
         )
-        //.nest("/", leptos_axum::leptos_routes_with_context())
-        // .leptos_routes_with_context(
-        //     &leptos_options,
-        //     routes,
-        //     move || {
-        //         use leptos_axum::ResponseOptions;
-        //         provide_context(db_pool.clone());
-        //         provide_context(ResponseOptions::default());
-        //         //provide_context(jar.clone());
-        //     },
-        //     {
-        //         let leptos_options = leptos_options.clone();
-        //         move || shell(leptos_options.clone())
-        //     },
-        // )
-        // .fallback(leptos_axum::render_app_to_stream({
-        //     let leptos_options = leptos_options.clone();
-        //     move || shell(leptos_options.clone())
-        // }))
-        //.fallback(leptos_handler)
         .leptos_routes_with_handler(routes, leptos_handler)
         .fallback(leptos_error_handler)
+        .layer(trace_layer)
         .with_state(app_state);
 
     // run our app with hyper
     // `axum::Server` is a re-export of `hyper::Server`
-    log!("listening on http://{}", &addr);
+    tracing::info!("listening on http://{}", &addr);
     // let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();
     // let listener = std::net::TcpListener::bind(&addr)?;
     // axum::serve(listener, app.into_make_service())
@@ -216,9 +227,9 @@ pub async fn run(
 
 #[cfg(feature = "ssr")]
 pub fn get_connection_pool(configuration: &DatabaseSettings) -> PgPool {
-    use leptos::logging::log;
+    // use leptos::logging::log;
     use sqlx::postgres::PgPoolOptions;
-    log!("Database configuration: {:?}", configuration);
+    // log!("Database configuration: {:?}", configuration);
     PgPoolOptions::new()
         .acquire_timeout(std::time::Duration::from_secs(10))
         .connect_lazy_with(configuration.with_db())
@@ -247,13 +258,13 @@ async fn leptos_handler(
     jar: CookieJar,
     req: Request<Body>,
 ) -> impl IntoResponse {
-    use leptos::logging::log;
+    // use leptos::logging::log;
     use leptos_axum::render_app_to_stream_with_context;
-    log!(
-        "leptos_handler received request: {} {}",
-        req.method(),
-        req.uri()
-    );
+    // log!(
+    //     "leptos_handler received request: {} {}",
+    //     req.method(),
+    //     req.uri()
+    // );
     let handler = render_app_to_stream_with_context(
         move || {
             provide_context(state.ctx.clone());

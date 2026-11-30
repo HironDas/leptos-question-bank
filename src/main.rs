@@ -3,11 +3,19 @@
 async fn main() {
     use leptos_question_bank::{configuration::get_configuration, Application};
 
-    // let conf = get_configuration(None).unwrap();
-    // let addr = conf.leptos_options.site_addr;
-    // let listener = std::net::TcpListener::bind(&addr).unwrap();
-    //run(listener).await.unwrap();
-    //
+    use tracing_subscriber::EnvFilter;
+
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
+        )
+        .with_target(true)
+        .with_file(true)
+        .with_line_number(true)
+        .init();
+
+    tracing::info!("Starting question bank application");
+
     let configuration = get_configuration().expect("Failed to get configuration");
     let application = Application::build(configuration)
         .await

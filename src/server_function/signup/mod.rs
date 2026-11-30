@@ -6,8 +6,8 @@ use leptos::prelude::*;
 pub mod dto;
 
 #[server]
+#[tracing::instrument(name = "signup", skip_all, err)]
 pub async fn signup_action(user: User) -> Result<(), AppError> {
-    leptos::logging::log!("Signup is clicked --");
     let new_user: NewUser = user.try_into()?;
 
     let ctx = expect_context::<ServiceContext>();
@@ -25,6 +25,7 @@ pub async fn signup_action(user: User) -> Result<(), AppError> {
 use crate::{error::AppError, server_function::signup::dto::User};
 
 #[server]
+#[tracing::instrument(name = "check_username")]
 pub async fn is_user_taken(username: String) -> Result<bool, ServerFnError> {
     let exists;
     let ctx = expect_context::<ServiceContext>();
@@ -39,6 +40,7 @@ pub async fn is_user_taken(username: String) -> Result<bool, ServerFnError> {
 }
 
 #[server]
+#[tracing::instrument(name = "check_email")]
 pub async fn is_email_exists(email: String) -> Result<bool, ServerFnError> {
     let exists;
     let ctx = expect_context::<ServiceContext>();
@@ -47,7 +49,7 @@ pub async fn is_email_exists(email: String) -> Result<bool, ServerFnError> {
         let user_service = UserService::from(ctx);
         exists = user_service.is_email_exist(email).await?;
     }
-    // log!("Email Exists: {:?}", exists);
+    tracing::info!("Email Exists: {:?}", exists);
 
     Ok(exists)
 }
