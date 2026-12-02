@@ -4,3 +4,9 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+infra.workspace=true
+domain.workspace=true
+shared.workspace=true
+tokio.workspace=true
+anyhow.workspace=true
+tracing.workspace=true

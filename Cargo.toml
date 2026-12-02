@@ -62,6 +62,7 @@ tracing-subscriber = { version = "0.3.23",features = [
     "json",
 ]}
 tracing-wasm = { version = "0.2.1" }
+tracing-bunyan-formatter = "0.3.12"
 pwhash      = "1.0.0"
 getrandom   = { version = "0.2.16", features = ["js"] }
 thiserror   = "2.0.17"
@@ -100,7 +101,7 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 # internal crates
 domain.workspace = true
-shared.workspace = true
+shared = {workspace =true, optional = true}
 # infra almost certainly uses sqlx/tokio, which cannot compile to WASM,
 # so it must only be pulled in for the server build.
 infra = { workspace = true, optional = true }
@@ -146,6 +147,7 @@ regex.workspace = true
 rust-embed.workspace = true
 tracing-subscriber = {workspace = true, optional = true}
 tracing-wasm = { workspace = true, optional = true }
+tracing-bunyan-formatter = {workspace = true, optional = true}
 
 [dev-dependencies]
 fake.workspace = true
@@ -166,6 +168,7 @@ hydrate = [
 ]
 ssr = [
     "dep:infra",
+    "dep:shared",
     "dep:axum",
     "dep:tokio",
     "dep:leptos_axum",
@@ -178,7 +181,8 @@ ssr = [
     "dep:config",
     "dep:tower-http",
     "dep:hex",
-    "dep:tracing-subscriber"
+    "dep:tracing-subscriber",
+    "dep:tracing-bunyan-formatter"
 ]
 test-fullstack = ["ssr"]
 # tracing-subscriber = ["dep:tracing-subscriber"]

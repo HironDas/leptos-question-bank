@@ -33,7 +33,7 @@ pub(crate) async fn list_questions(
     pool: &PgPool,
     chapter_id: i32,
 ) -> domain::Result<Vec<QuestionRow>> {
-    println!("I am in list questions");
+    // println!("I am in list questions");
 
     let questions: Vec<QuestionRow> = sqlx::query_as::<_, QuestionRow>(r#"
         SELECT id, question_text, answer_text, question_type,chapter_id, class_id, subject_id, difficulty, created_at, updated_at
@@ -43,7 +43,7 @@ pub(crate) async fn list_questions(
         .fetch_all(pool)
         .await
         .map_err(db)?;
-    println!("questions {:?}", questions);
+    tracing::info!("questions {:?}", questions);
     Ok(questions)
 }
 
@@ -51,7 +51,7 @@ pub(crate) async fn list_question_options(
     pool: &PgPool,
     chapter_id: i32,
 ) -> domain::Result<Vec<OptionRow>> {
-    println!("I am in list question options");
+    // println!("I am in list question options");
     let options: Vec<OptionRow> = sqlx::query_as::<_, OptionRow>(
         r#"
         SELECT
@@ -70,10 +70,10 @@ pub(crate) async fn list_question_options(
     .fetch_all(pool)
     .await
     .map_err(|err| {
-        println!("Error Options:-->{}", err);
+        tracing::error!("Error Options:-->{}", err);
         db(err)
     })?;
-    println!("Options : {:#?}", options);
+    tracing::info!("Options : {:#?}", options);
     Ok(options)
 }
 
