@@ -180,9 +180,9 @@ ssr = [
     "dep:axum-server",
     "dep:config",
     "dep:tower-http",
-    "dep:hex",
-    "dep:tracing-subscriber",
-    "dep:tracing-bunyan-formatter"
+    "dep:hex"
+    # "dep:tracing-subscriber",
+    # "dep:tracing-bunyan-formatter"
 ]
 test-fullstack = ["ssr"]
 # tracing-subscriber = ["dep:tracing-subscriber"]

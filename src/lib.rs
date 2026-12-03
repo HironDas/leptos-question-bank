@@ -1,7 +1,7 @@
 #![recursion_limit = "512"]
 pub mod app;
 pub mod components;
-pub mod configuration;
+// pub mod configuration;
 // pub mod domain;
 pub mod pages;
 pub mod server_function;
@@ -17,7 +17,8 @@ use axum::extract::connect_info::IntoMakeServiceWithConnectInfo;
 #[cfg(feature = "ssr")]
 use infra::common::ServiceContext;
 #[cfg(feature = "ssr")]
-use tower_http::trace::TraceLayer;
+use infra::DatabaseSettingsExt;
+
 pub use util::error;
 
 #[cfg(feature = "hydrate")]
@@ -52,10 +53,10 @@ use leptos::prelude::*;
 use sqlx::PgPool;
 
 #[cfg(feature = "ssr")]
-use crate::configuration::{ApplicationSettings, DatabaseSettings};
+use shared::configuration::{ApplicationSettings, DatabaseSettings, Settings};
 
 #[cfg(feature = "ssr")]
-use crate::{app::shell, configuration::Settings};
+use crate::app::shell;
 
 #[cfg(feature = "ssr")]
 pub struct Application {
@@ -133,7 +134,6 @@ pub async fn run(
     use leptos_axum::{generate_route_list, LeptosRoutes};
     use tower_http::compression::CompressionLayer;
 
-    use std::time::Duration;
     use tower_http::trace::{
         DefaultMakeSpan, DefaultOnFailure, DefaultOnRequest, DefaultOnResponse, TraceLayer,
     };

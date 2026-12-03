@@ -1,9 +1,9 @@
 #[cfg(feature = "ssr")]
 #[tokio::main]
 async fn main() {
-    use leptos_question_bank::{configuration::get_configuration, Application};
+    use leptos_question_bank::Application;
 
-    use shared::telemetry;
+    use shared::{configuration::get_configuration, telemetry};
 
     let _ = telemetry::init();
 

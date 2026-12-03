@@ -1,6 +1,6 @@
 #[cfg(feature = "test-fullstack")]
-use infra::common::ServiceContext;
-use leptos_question_bank::configuration::DatabaseSettings;
+use infra::{common::ServiceContext, DatabaseSettingsExt};
+use shared::configuration::DatabaseSettings;
 use sqlx::{Connection, Executor, PgConnection, PgPool};
 
 #[cfg(feature = "test-fullstack")]
@@ -15,7 +15,8 @@ pub struct TestApp {
 pub async fn spawn_app() -> TestApp {
     // let _runtime = leptos_reactive::create_runtime();
 
-    use leptos_question_bank::{configuration::get_configuration, Application};
+    use leptos_question_bank::Application;
+    use shared::configuration::get_configuration;
 
     let configuration = {
         let mut c = get_configuration().expect("Failed to read configuration");

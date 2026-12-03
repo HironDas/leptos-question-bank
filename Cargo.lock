@@ -3311,8 +3311,10 @@ name = "quesiton-shared"
 version = "0.5.12"
 dependencies = [
  "anyhow",
+ "config",
  "secrecy",
  "serde",
+ "serde-aux",
  "tokio",
  "tracing",
  "tracing-bunyan-formatter",
@@ -3341,7 +3343,9 @@ dependencies = [
  "chrono",
  "hmac 0.12.1",
  "pwhash",
+ "quesiton-shared",
  "question-domain",
+ "secrecy",
  "sha2 0.10.9",
  "sqlx",
  "thiserror 2.0.18",

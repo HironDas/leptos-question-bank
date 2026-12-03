@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+shared.workspace = true
 sqlx.workspace = true
 domain.workspace = true
 pwhash.workspace = true
@@ -16,3 +17,4 @@ hmac.workspace = true
 tokio.workspace = true
 uuid.workspace = true
 tracing.workspace = true
+secrecy.workspace = true
