@@ -5,6 +5,7 @@ use domain::login::Login;
 use domain::new_user::NewUser;
 use domain::Error;
 use hmac::{Hmac, Mac};
+use secrecy::ExposeSecret;
 use sha2::Sha256;
 use sqlx::types::Uuid;
 
@@ -39,7 +40,7 @@ impl UserService {
         let pool = &self.context.pool;
         let id;
         let ip_key = Self::rate_limit_key(
-            &*self.context.rate_limit_secret,
+            &*self.context.rate_limit_secret.expose_secret(),
             "login:ip",
             &client_ip.to_string(),
         )?;
@@ -69,8 +70,11 @@ impl UserService {
             _ => return Err(Error::Invalid("Provide eithter email or username").into()),
         };
 
-        let key =
-            Self::rate_limit_key(&*self.context.rate_limit_secret.clone(), "login:acount", id)?;
+        let key = Self::rate_limit_key(
+            self.context.rate_limit_secret.expose_secret(),
+            "login:acount",
+            id,
+        )?;
 
         rate_limit::repository::reserve_login_attempt(pool, &key, 5, 900)
             .await?
