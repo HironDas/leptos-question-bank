@@ -19,6 +19,8 @@ use infra::common::ServiceContext;
 #[cfg(feature = "ssr")]
 use infra::DatabaseSettingsExt;
 
+#[cfg(feature = "ssr")]
+use secrecy::ExposeSecret;
 pub use util::error;
 
 #[cfg(feature = "hydrate")]
@@ -240,7 +242,7 @@ pub fn load_rate_limit_secret(
     application: &ApplicationSettings,
 ) -> Result<[u8; 32], std::io::Error> {
     use std::io::Error;
-    let secret = &application.rate_limit_secret;
+    let secret = application.rate_limit_secret.expose_secret();
     let bytes = hex::decode(secret).map_err(|e| Error::new(ErrorKind::InvalidData, e))?;
 
     let secret: [u8; 32] = bytes.try_into().map_err(|_| {
